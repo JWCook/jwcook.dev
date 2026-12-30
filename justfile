@@ -21,9 +21,17 @@ clean:
 build:
     uv run sphinx-build -v --doctree-dir {{BUILD_DIR}}/doctrees {{SOURCE_DIR}} {{BUILD_DIR}}/html
 
+# Download favicons for blogroll links
+favicons:
+    uv run python -m src.dl_favicons
+
+# Download and dither YouTube/Twitch profile pics for the links page (requires didder)
+profile-pics:
+    uv run python -m src.dl_profile_pics
+
 # Run linters
 lint:
-    -uv run pre-commit run --all
+    -prek run --all
 
 # Check for broken links
 linkcheck:

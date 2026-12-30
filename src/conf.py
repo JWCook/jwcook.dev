@@ -1,25 +1,22 @@
 # Config for Sphinx and its extensions
-from shutil import rmtree
-
 from sphinx.application import Sphinx
 
-from . import BASE_URL, HTML_DIR, PUBLISH_ENV
+from . import BASE_URL, PUBLISH_ENV
 
 # General information about the project.
 project = '~jwcook'
-master_doc = 'index'
+root_doc = 'index'
 source_suffix = ['.md', '.rst']
 version = release = '0.1.0'
 html_static_path = [
     '../assets/css',
 ]  # Exclude assets/images (automatically copied)
-exclude_patterns = ['build', 'README.md']
+exclude_patterns = ['README.md']
 templates_path = ['../templates']
 
 # Sphinx extensions
 extensions = [
     'sphinx.ext.autosectionlabel',
-    'sphinx.ext.autosummary',
     'sphinx.ext.extlinks',
     'sphinx_copybutton',
     'sphinx_design',
@@ -108,16 +105,14 @@ notfound_urls_prefix = ''
 
 # Sitemap config
 html_baseurl = f'{BASE_URL}/'
-sitemap_excludes = ['404.html', 'asdf.html', 'genindex.html', 'search.html']
+sitemap_excludes = ['404.html', 'genindex.html', 'search.html']
 sitemap_url_scheme = '{link}'
 
 # OpenGraph settings
-# TODO: custom meta tags
 ogp_site_url = BASE_URL
 ogp_image = f'{BASE_URL}/_static/avatar.png'
 ogp_use_first_image = True
 ogp_social_cards = {'font': 'JetBrainsMono'}
-ogp_custom_meta_tags = []
 
 # Redirects
 rediraffe_redirects = {
@@ -147,6 +142,9 @@ html_context = {
     'base_url': BASE_URL,
     'publish_env': PUBLISH_ENV,
 }
+# Don't copy page sources to _sources/ (for the unused 'show source' button)
+html_copy_source = False
+html_show_sourcelink = False
 html_css_files = [
     'fonts.css',
     'giscus.css',
@@ -205,26 +203,17 @@ html_theme_options = {
 # gray #928374
 
 
-def setup(app: Sphinx):
+def setup(app: Sphinx) -> None:
     """Run some additional steps after the Sphinx builder is initialized"""
     app.connect('build-finished', combine_static_dirs, priority=1000)
-    app.connect('build-finished', rm_txt_sources, priority=1000)
 
 
-def combine_static_dirs(*args):
+def combine_static_dirs(app: Sphinx, exception: Exception | None) -> None:
     """Move/deduplicate static files from Sphinx extensions"""
-    src = HTML_DIR / '_sphinx_design_static'
+    src = app.outdir / '_sphinx_design_static'
     if not src.exists():
         return
-    dst = HTML_DIR / '_static'
+    dst = app.outdir / '_static'
     for item in src.iterdir():
         item.rename(dst / item.name)
     src.rmdir()
-
-
-def rm_txt_sources(*args):
-    """Remove _sources dir used by Sphinx for unused 'show source' button"""
-    try:
-        rmtree(HTML_DIR / '_sources')
-    except FileNotFoundError:
-        pass
