@@ -14,35 +14,36 @@ tidy_options = {'wrap': 80}
 ```
 """
 
-from logging import getLogger
-
-import sphinx
+from sphinx.application import Sphinx
+from sphinx.util import logging
 from tidylib.tidy import BASE_OPTIONS, tidy_document
 
 TIDY_OPTIONS = {
     'drop-empty-elements': False,
     **BASE_OPTIONS,
 }
-logger = getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 
-def setup(app: sphinx):
+def setup(app: Sphinx) -> None:
     app.add_config_value('tidy_options', {}, 'html')
     app.connect('build-finished', tidy_html)
 
 
-def tidy_html(app, exception):
-    """Tidy all HTML files in the output directory"""
+def tidy_html(app: Sphinx, exception: Exception | None) -> None:
+    """Tidy all HTML files in the output directory, if the build succeeded"""
+    if exception is not None:
+        return
+    options = _merge_options(app)
     for html_file in app.outdir.rglob('*.html'):
         logger.debug(f'Tidying {html_file}')
-        html = html_file.read_text()
-        html, errors = tidy_document(html, options=_merge_options(app))
-        logger.debug(f'Tidy errors: {errors}')
-        with html_file.open('w') as f:
-            f.write(html)
+        html, errors = tidy_document(html_file.read_text(), options=options)
+        if errors:
+            logger.debug(f'Tidy errors for {html_file}: {errors}')
+        html_file.write_text(html)
 
 
-def _merge_options(app) -> dict:
+def _merge_options(app: Sphinx) -> dict:
     """Merge default and user-defined options. Allow `True`/`False` values instead of 1/0."""
     options = {**TIDY_OPTIONS, **app.config.tidy_options}
     for k, v in options.items():

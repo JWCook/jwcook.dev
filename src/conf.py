@@ -12,7 +12,6 @@ source_suffix = ['.md', '.rst']
 version = release = '0.1.0'
 html_static_path = [
     '../assets/css',
-    '../assets/js',
 ]  # Exclude assets/images (automatically copied)
 exclude_patterns = ['build', 'README.md']
 templates_path = ['../templates']
@@ -145,6 +144,7 @@ tidy_options = {
 # HTML general settings
 html_favicon = '../assets/images/favicon.png'
 html_context = {
+    'base_url': BASE_URL,
     'publish_env': PUBLISH_ENV,
 }
 html_css_files = [
@@ -155,7 +155,6 @@ html_css_files = [
     'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css',
 ]
 html_extra_path = ['robots.txt']
-html_js_files = ['style.js']
 html_title = '~jwcook'
 html_logo = '../assets/images/avatar.png'
 html_last_updated_fmt = gitstamp_fmt = '%Y-%m-%d'
@@ -195,13 +194,6 @@ html_theme_options = {
         # 'color-background-border': '#3c3836',  # for UI borders
         # 'color-background-item': '#444',  # for 'background' items (eg': ' copybutton)
         # 'sd-color-card-text': '',
-    },
-    'light_css_variables': {
-        'font-stack': 'JetBrainsMono',
-        'color-brand-primary': '#b57614',
-        'color-brand-content': '#076678',
-        'color-background-primary': '#d5c4a1',
-        'color-background-secondary': '#ebdbb2',
     },
 }
 # Gruvbox colors:

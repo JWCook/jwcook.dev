@@ -1,11 +1,12 @@
-#!/usr/bin/env python
-"""Wrapper script to dither images using the didder CLI tool"""
+"""Wrapper script to dither images using the didder CLI tool
+
+Usage: `uv run python -m src.dither <input_path> [options]`
+"""
 
 import os
 import subprocess
-import sys
 from argparse import ArgumentParser
-from logging import getLogger
+from logging import basicConfig, getLogger
 from pathlib import Path
 
 from . import ROOT_DIR
@@ -33,10 +34,11 @@ PALETTE_16 = [
     '#cc241d',
     '#98971a',
     '#ebdbb2',
-    '#928374',
+    '#a89984',
 ]
 PALETTE_32 = [
     '#1d2021',
+    '#282828',
     '#504945',
     '#3c3836',
     '#665c54',
@@ -78,13 +80,14 @@ PALETTES = {
 }
 
 
-def main():
+def main() -> None:
+    basicConfig(level='INFO')
     parser = ArgumentParser(description='Process images with dithering.')
-    parser.add_argument('input_path', type=str, help='Input file path')
+    parser.add_argument('input_path', type=Path, help='Input file path')
     parser.add_argument(
         '--output-path',
         '-o',
-        type=str,
+        type=Path,
         default=OUTPUT_DIR,
         help='Output file or directory path',
     )
@@ -101,11 +104,15 @@ def main():
     dither(args.input_path, args.output_path, args.colors, args.width)
 
 
-def dither(input_path: str, output_path: str = OUTPUT_DIR, colors: int = 32, width: int = 256):
-    # Determine the palette to use
+def dither(
+    input_path: Path | str,
+    output_path: Path | str = OUTPUT_DIR,
+    colors: int = 32,
+    width: int = 256,
+) -> Path:
+    """Dither an image with a Gruvbox palette, and return the output path"""
     if not (palette := PALETTES.get(colors)):
-        logger.info(f'Invalid number of colors: {colors}')
-        sys.exit(1)
+        raise ValueError(f'Invalid number of colors: {colors}; choose from {list(PALETTES)}')
 
     # Resolve file paths
     input_path = Path(input_path).resolve()
@@ -133,15 +140,16 @@ def dither(input_path: str, output_path: str = OUTPUT_DIR, colors: int = 32, wid
     didder_command = [str(i) for i in didder_command]
     logger.debug(f'Running command:\n{" ".join(didder_command)}')
 
-    subprocess.run(didder_command)
+    subprocess.run(didder_command, check=True)
 
     # Show file size
     file_size = os.path.getsize(output_path) // 1024
     logger.info(f'Written to {output_path} ({file_size}K)')
 
     # Display image if running in kitty terminal
-    if os.environ['TERM'] == 'xterm-kitty':
+    if os.environ.get('TERM') == 'xterm-kitty':
         subprocess.run(['kitten', 'icat', output_path])
+    return output_path
 
 
 if __name__ == '__main__':

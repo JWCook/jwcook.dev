@@ -2,12 +2,18 @@
 
 {%- block linktags %}
 {{ super() }}
-<link rel="alternate" type="application/rss+xml" title="~jwcook" href="/rss.xml">
+<link rel="alternate" type="application/rss+xml" title="~jwcook" href="{{ pathto('rss.xml', 1) }}">
 <meta name="giscus:backlink" content="{{ pageurl }}">
 {%- endblock %}
 
 {% block body -%}
 {{ super() }}
+<script>
+  // Override Furo's light/dark auto-detection to use dark theme only. This runs before page
+  // content is rendered, to avoid a flash of light theme.
+  document.body.dataset.theme = "dark";
+  localStorage.setItem("theme", "dark");
+</script>
 {% include "partials/icons.html" %}
 
 <input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation">
@@ -92,7 +98,7 @@
           data-reactions-enabled="1"
           data-emit-metadata="0"
           data-input-position="bottom"
-          data-theme="https://jwcook.dev/_static/giscus.css"
+          data-theme="{{ base_url }}/_static/giscus.css"
           data-lang="en"
           data-loading="lazy"
           crossorigin="anonymous"
@@ -101,7 +107,7 @@
         {%- endif -%}
       </div>
 
-      <!-- Footer: Webring links / rss feed / last updated / view counter -->
+      <!-- Footer: Webring links / sitemap / rss feed / last updated -->
       <footer>
         {% block footer %}
         <div class="bottom-of-page">
@@ -119,16 +125,16 @@
             <!-- sitemap -->
             <hr class="hr-dark"/>
             <div style="text-align: center;">
-            <a class="reference internal" href="{{ html_baseurl }}/sitemap.html"">
+            <a class="reference internal" href="{{ pathto('sitemap') }}">
               <i class="fa-solid fa-sitemap"></i> Sitemap
             </a>
             </div>
           </div>
 
           <!-- RSS -->
-          <div align="center">
-            <a title="RSS feed" href="https://jwcook.dev/rss.xml">
-              <h2><i class="fa-solid fa-square-rss"></i></h1>
+          <div style="text-align: center;">
+            <a title="RSS feed" href="{{ pathto('rss.xml', 1) }}">
+              <h2><i class="fa-solid fa-square-rss"></i></h2>
             </a>
             <br />
           </div>
@@ -140,13 +146,6 @@
             {%- endif %}
             {%- if gitstamp -%}
             <div class="last-updated">Page last updated: {{ gitstamp }}</div>
-            {%- endif %}
-
-            <!-- view counter -->
-            <hr class="hr-dark"/>
-            {%- if publish_env != "local" -%}
-            <img alt="Page views"
-            src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Ftilde.team%2F%7Ejwcook%2F&title=views&count_bg=%2383A598&title_bg=%23504945&title=hits&edge_flat=false"/>
             {%- endif %}
           </div>
         </div>
